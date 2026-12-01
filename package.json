@@ -45,7 +45,7 @@
     "globals": "^17.11.0",
     "graphql": "^16.14.2",
     "prettier": "^2.8.8",
-    "testcafe": "^3.7.6",
+    "testcafe": "^3.7.8",
     "ts-loader": "^8.4.0",
     "ts-node": "^10.9.2",
     "tsx": "catalog:",

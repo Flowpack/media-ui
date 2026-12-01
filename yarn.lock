@@ -2283,28 +2283,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@devexpress/bin-v8-flags-filter@npm:^1.3.0":
-  version: 1.3.0
-  resolution: "@devexpress/bin-v8-flags-filter@npm:1.3.0"
-  checksum: 10/d8a46970cee733e6bfe7893b5fd9187ab464b64bde822976fb0644ead1cb2cf5300c12ab3cf64d46578dbf38e8f1b1899b498b856db7ed876954f77b4360f833
-  languageName: node
-  linkType: hard
-
-"@devexpress/callsite-record@npm:^4.1.6":
-  version: 4.1.7
-  resolution: "@devexpress/callsite-record@npm:4.1.7"
-  dependencies:
-    "@types/lodash": "npm:^4.14.72"
-    callsite: "npm:^1.0.0"
-    chalk: "npm:^2.4.0"
-    error-stack-parser: "npm:^2.1.4"
-    highlight-es: "npm:^1.0.0"
-    lodash: "npm:4.6.1 || ^4.16.1"
-    pinkie-promise: "npm:^2.0.0"
-  checksum: 10/03f70e0b0a35af363712ba44a0b3a31b33840bda62dc902eca2ae3d3e66f39159d20a49bffb36d9c9ecbe9b960785a879287271cce7f94570fadd1e6f6a4bd33
-  languageName: node
-  linkType: hard
-
 "@electron/asar@npm:^3.2.3":
   version: 3.2.3
   resolution: "@electron/asar@npm:3.2.3"
@@ -3742,6 +3720,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@media-ui/feature-metadata-editing@workspace:packages/metadata-editing"
   dependencies:
+    "@apollo/client": "catalog:"
     "@media-ui/core": "workspace:*"
   languageName: unknown
   linkType: soft
@@ -4405,13 +4384,6 @@ __metadata:
   version: 7.0.11
   resolution: "@types/json-schema@npm:7.0.11"
   checksum: 10/e50864a93f4dcb9de64c0c605d836f5416341c824d7a8cde1aa15a5fc68bed44b33cdcb2e04e5098339e9121848378f2d0cc5b124dec41c89203c6f67d6f344a
-  languageName: node
-  linkType: hard
-
-"@types/lodash@npm:^4.14.72":
-  version: 4.14.191
-  resolution: "@types/lodash@npm:4.14.191"
-  checksum: 10/ab8cd8eeb941f0fb89248cd5d520b942b841e936e4fcb093370f76d137a8b6f6be0de7f38fc259d56d3cc45b1b50ed69d15c9b94922545166e3ef1f0218be2f2
   languageName: node
   linkType: hard
 
@@ -5585,11 +5557,11 @@ __metadata:
   linkType: hard
 
 "baseline-browser-mapping@npm:^2.11.12":
-  version: 2.11.19
-  resolution: "baseline-browser-mapping@npm:2.11.19"
+  version: 2.11.41
+  resolution: "baseline-browser-mapping@npm:2.11.41"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10/98c8811572dca1a0b52d54ca9a5ecfaf9a95e4c73077ca28897b5088f9f6427c7eb50e098aecf0b11464391568be4ce2db60f7d07ba1f93e49dbbf13a0c7d9f1
+  checksum: 10/c15c0fb24285f5427c6c2fa3009ce31987efa97d03f6f90dc34cd4a56f5bc3798a22d7ec636ba118f0bb4e360b34cf917b9381b2fc393babfa1c5e504861f8c6
   languageName: node
   linkType: hard
 
@@ -5852,17 +5824,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:^1.0.30001580, caniuse-lite@npm:^1.0.30001669":
-  version: 1.0.30001788
-  resolution: "caniuse-lite@npm:1.0.30001788"
-  checksum: 10/bead3aa7e9795335396953305e9e791514960151fc24b665a09751d27d348d4de6e147a749ba5258921f32b1170f7db798099142a40db3d61f8d586f410f298a
-  languageName: node
-  linkType: hard
-
-"caniuse-lite@npm:^1.0.30001809":
-  version: 1.0.30001810
-  resolution: "caniuse-lite@npm:1.0.30001810"
-  checksum: 10/47d7db627c3f3d1a10e06eef9efbb84295c6ef9d959b585b64032cc293637ca7b9b6af7e5d5752972b3e690d9561f14b9561db03890fbc6e38dc1aaa54e51d97
+"caniuse-lite@npm:^1.0.30001580, caniuse-lite@npm:^1.0.30001669, caniuse-lite@npm:^1.0.30001809":
+  version: 1.0.30001829
+  resolution: "caniuse-lite@npm:1.0.30001829"
+  checksum: 10/102183cc412ca790397dcd929f11c37b4b16d51dbaffee5e8d918dd72d6f3837146bbdb3835e249ff0f27c846cd986e37ad08d3fe8a61f3aa935bda165b9900d
   languageName: node
   linkType: hard
 
@@ -5880,7 +5845,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chalk@npm:^2.3.0, chalk@npm:^2.4.0, chalk@npm:^2.4.2":
+"chalk@npm:^2.4.0, chalk@npm:^2.4.2":
   version: 2.4.2
   resolution: "chalk@npm:2.4.2"
   dependencies:
@@ -9764,7 +9729,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:4.6.1 || ^4.16.1, lodash@npm:^4.14.0, lodash@npm:^4.17.15, lodash@npm:^4.17.20, lodash@npm:^4.17.21":
+"lodash@npm:^4.14.0, lodash@npm:^4.17.15, lodash@npm:^4.17.20, lodash@npm:^4.17.21":
   version: 4.17.21
   resolution: "lodash@npm:4.17.21"
   checksum: 10/c08619c038846ea6ac754abd6dd29d2568aa705feb69339e836dfa8d8b09abbb2f859371e86863eda41848221f9af43714491467b5b0299122431e202bb0c532
@@ -10418,7 +10383,7 @@ __metadata:
     globals: "npm:^17.11.0"
     graphql: "npm:^16.14.2"
     prettier: "npm:^2.8.8"
-    testcafe: "npm:^3.7.6"
+    testcafe: "npm:^3.7.8"
     ts-loader: "npm:^8.4.0"
     ts-node: "npm:^10.9.2"
     tsx: "catalog:"
@@ -12950,9 +12915,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"testcafe-hammerhead@npm:31.7.8":
-  version: 31.7.8
-  resolution: "testcafe-hammerhead@npm:31.7.8"
+"testcafe-hammerhead@npm:31.7.9":
+  version: 31.7.9
+  resolution: "testcafe-hammerhead@npm:31.7.9"
   dependencies:
     "@adobe/css-tools": "npm:^4.3.0-rc.1"
     "@electron/asar": "npm:^3.2.3"
@@ -12979,7 +12944,7 @@ __metadata:
     tough-cookie: "npm:4.1.3"
     tunnel-agent: "npm:0.6.0"
     ws: "npm:^7.4.6"
-  checksum: 10/6ee704b24b58eb9f836cea7573913cd4840316b16eb84972b4ac0c1017cbc5c25fefb1054533003535a35143cb8e0bac325cae550bc738faaa8bfc3e2ca35ee3
+  checksum: 10/644c22e3c43bdd3c96d42abec27e1ece2e47bd3707fe8822a8b14ea81cd7ad23ee4aed5fbba5ff2c11b3284e07acc5057f4d2077346f0b1e6d15d1bb083b11d0
   languageName: node
   linkType: hard
 
@@ -13078,9 +13043,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"testcafe@npm:^3.7.6":
-  version: 3.7.6
-  resolution: "testcafe@npm:3.7.6"
+"testcafe@npm:^3.7.8":
+  version: 3.7.8
+  resolution: "testcafe@npm:3.7.8"
   dependencies:
     "@babel/core": "npm:^7.23.2"
     "@babel/plugin-proposal-decorators": "npm:^7.23.2"
@@ -13099,8 +13064,6 @@ __metadata:
     "@babel/preset-flow": "npm:^7.22.15"
     "@babel/preset-react": "npm:^7.22.15"
     "@babel/runtime": "npm:^7.23.2"
-    "@devexpress/bin-v8-flags-filter": "npm:^1.3.0"
-    "@devexpress/callsite-record": "npm:^4.1.6"
     "@types/node": "npm:20.14.5"
     address: "npm:^2.0.2"
     async-exit-hook: "npm:^1.1.2"
@@ -13109,7 +13072,7 @@ __metadata:
     bowser: "npm:^2.8.1"
     callsite: "npm:^1.0.0"
     chai: "npm:4.3.4"
-    chalk: "npm:^2.3.0"
+    chalk: "npm:^2.4.0"
     chrome-remote-interface: "npm:^0.32.2"
     coffeescript: "npm:^2.3.1"
     commander: "npm:^8.3.0"
@@ -13128,6 +13091,7 @@ __metadata:
     globby: "npm:^11.0.4"
     graceful-fs: "npm:^4.1.11"
     graphlib: "npm:^2.1.5"
+    highlight-es: "npm:^1.0.0"
     http-status-codes: "npm:^2.2.0"
     humanize-duration: "npm:^3.25.0"
     import-lazy: "npm:^3.1.0"
@@ -13150,6 +13114,7 @@ __metadata:
     parse5: "npm:^1.5.0"
     pify: "npm:^2.3.0"
     pinkie: "npm:^2.0.4"
+    pinkie-promise: "npm:^2.0.0"
     pngjs: "npm:^3.3.1"
     pretty-hrtime: "npm:^1.0.3"
     promisify-event: "npm:^1.0.0"
@@ -13164,7 +13129,7 @@ __metadata:
     source-map-support: "npm:^0.5.16"
     strip-bom: "npm:^2.0.0"
     testcafe-browser-tools: "npm:2.0.26"
-    testcafe-hammerhead: "npm:31.7.8"
+    testcafe-hammerhead: "npm:31.7.9"
     testcafe-legacy-api: "npm:5.1.8"
     testcafe-reporter-json: "npm:^2.1.0"
     testcafe-reporter-list: "npm:^2.2.0"
@@ -13180,7 +13145,7 @@ __metadata:
     url-to-options: "npm:^2.0.0"
   bin:
     testcafe: bin/testcafe-with-v8-flag-filter.js
-  checksum: 10/3a0bcee973cb090df97e8322fec07624d9accf88106d978ef1a02f5b2d5bb0c218a20afe87ed76f7bddd8c1e2da3b1447605c661ec3dc12a9864e1cf965422df
+  checksum: 10/ec754ec30eec0879f750a157d7ce1183947cbbcc2fc3edeb859718bf229216547fbd1a7bf8a1e4b920724e7261d7d6ab803b1468665c96cbe38f8d33333519d1
   languageName: node
   linkType: hard
 
