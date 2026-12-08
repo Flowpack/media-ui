@@ -30,7 +30,7 @@ Flowpack.Media.Ui.MediaController {
 
             titleTag = Neos.Fusion:Tag {
                 tagName = 'title'
-                content = ${q(node).property('title')}
+                content = ${I18n.translate('metadataEditor.documentTitle', 'Edit asset metadata', [], 'MetadataEditor', 'Flowpack.Media.Ui')}
             }
 
             stylesheets = Neos.Fusion:Join {
@@ -54,8 +54,8 @@ Flowpack.Media.Ui.MediaController {
             tagName = 'body'
             attributes.class = 'neos neos-module'
             omitClosingTag = true
+            # This view is only rendered in the backend iframe, where no node or renderingMode is available.
             attributes.class.@process.addNeosBackendClass = ${Array.push(value, 'neos-backend')}
-            attributes.class.@process.addNeosBackendClass.@if.onlyRenderWhenNotInLiveWorkspace = ${documentNode.context.inBackend}
         }
 
         body = Flowpack.Media.Ui:Component.MetadataEditor {
