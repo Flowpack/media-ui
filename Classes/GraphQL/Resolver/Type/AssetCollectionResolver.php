@@ -120,9 +120,7 @@ class AssetCollectionResolver
         $originalAssetCollection = $this->assetCollectionRepository->findByIdentifier($assetCollection->id->value);
 
         return $originalAssetCollection instanceof AssetCollection
-            ? Types\Assets::fromArray(
-                $this->assetRepository->findByAssetCollection($originalAssetCollection)->toArray()
-            )
+            ? Types\Assets::fromAssets($this->assetRepository->findByAssetCollection($originalAssetCollection))
             : Types\Assets::empty();
     }
 }

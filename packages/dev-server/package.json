@@ -19,6 +19,6 @@
   },
   "scripts": {
     "dev": "nodemon --watch '*.ts' src/server.ts",
-    "test": "tsx src/server.ts"
+    "test": "tsx src/server.ts --no-watch"
   }
 }
