@@ -101,13 +101,13 @@ jobs:
         # this should be a current release, e.g. the LTS version
         image: mariadb:12.3
         env:
-          MYSQL_USER: neos
-          MYSQL_PASSWORD: neos
-          MYSQL_DATABASE: neos_functional_testing
-          MYSQL_ROOT_PASSWORD: neos
+          MARIADB_USER: neos
+          MARIADB_PASSWORD: neos
+          MARIADB_DATABASE: neos_functional_testing
+          MARIADB_ROOT_PASSWORD: neos
         ports:
           - "3306:3306"
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
       - uses: actions/checkout@v5
@@ -209,6 +209,10 @@ jobs:
       - name: Show log on failure
         if: ${{ failure() }}
         run: |
+          if [ ! -d "${FLOW_FOLDER}" ]; then
+            echo "Flow distribution not found at ${FLOW_FOLDER}; earlier step failed before it was prepared."
+            exit 0
+          fi
           cd "${FLOW_FOLDER}"
           if [ -f Data/Logs/System_Testing.log ]; then
             cat Data/Logs/System_Testing.log
