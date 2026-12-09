@@ -13,6 +13,7 @@ env:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v5
@@ -28,7 +29,12 @@ jobs:
         run: yarn lint
 
   codestyle:
+    env:
+      # PHPStan analyses Classes/, which reference types from the optional Neos.MetaData package.
+      NEOS_METADATA_PACKAGE_BRANCH: 'dev-main'
+
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       fail-fast: false
@@ -42,6 +48,11 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-versions }}
+
+      - name: Configure git safe directory
+        # The checkout is owned by a different user inside the php-actions Docker container,
+        # which makes git/composer refuse to operate on /app unless it is marked as safe.
+        run: git config --global --add safe.directory /app
 
       - name: Add additional dependencies
         run: |
@@ -59,38 +70,44 @@ jobs:
           php_version: ${{ matrix.php-versions }}
           version: 2
 
+      - name: Install Neos.MetaData
+        # Runs as root to match the php-actions Docker steps, which leave the checkout's
+        # composer.json/composer.lock owned by root and therefore unwritable by the runner user.
+        run: sudo composer require --no-interaction --no-progress neos/metadata:"${NEOS_METADATA_PACKAGE_BRANCH} as 4.0.0"
+
       - name: PHPStan
-        uses: php-actions/phpstan@v3
-        with:
-          php_version: ${{ matrix.php-versions }}
-          configuration: phpstan.ci.neon
+        run: vendor/bin/phpstan analyse -c phpstan.ci.neon --no-progress
 
   php-unit-tests:
     env:
       FLOW_CONTEXT: Testing
       FLOW_FOLDER: ../flow-base-distribution
+      # The optional Neos.MetaData package is installed for a second functional test run.
+      # It requires PHP >= 8.4, which is why this job runs on PHP 8.4.
+      NEOS_METADATA_PACKAGE_BRANCH: 'dev-bugfix/neos-9-support'
 
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     strategy:
       fail-fast: false
       matrix:
-        php-versions: ['8.3']
+        php-versions: ['8.4']
         flow-versions: ['9.0']
 
     services:
       mariadb:
         # see https://mariadb.com/kb/en/mariadb-server-release-dates/
         # this should be a current release, e.g. the LTS version
-        image: mariadb:10.8
+        image: mariadb:12.3
         env:
-          MYSQL_USER: neos
-          MYSQL_PASSWORD: neos
-          MYSQL_DATABASE: neos_functional_testing
-          MYSQL_ROOT_PASSWORD: neos
+          MARIADB_USER: neos
+          MARIADB_PASSWORD: neos
+          MARIADB_DATABASE: neos_functional_testing
+          MARIADB_ROOT_PASSWORD: neos
         ports:
           - "3306:3306"
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
       - uses: actions/checkout@v5
@@ -154,20 +171,61 @@ jobs:
       - name: Run Functional tests
         run: |
           cd ${FLOW_FOLDER}
+          # The metadata-capabilities tests require the optional Neos.MetaData package, which is
+          # installed after this run. They are run in the second functional test run instead.
+          bin/phpunit --colors -c Build/BuildEssentials/PhpUnit/FunctionalTests.xml --exclude-group metadata-capabilities Packages/Application/Flowpack.Media.Ui/Tests/Functional/
+
+      - name: Install Neos.MetaData
+        run: |
+          cd ${FLOW_FOLDER}
+          composer require --no-interaction --no-progress neos/metadata:"dev-main as 4.0.0"
+          ./flow neos.flow:cache:flush --force
+
+      - name: Setup Flow configuration for MariaDB
+        # Point the Testing context at the MariaDB service, as the metadata capable tests need a
+        # MySQL/MariaDB backend (see the services block above). This mirrors the split where the
+        # earlier functional run stays on SQLite and only the metadata run uses MariaDB.
+        run: |
+          cd ${FLOW_FOLDER}
+          rm -f Configuration/Testing/Settings.yaml
+          cat <<EOF >> Configuration/Testing/Settings.yaml
+          Neos:
+            Flow:
+              persistence:
+                backendOptions:
+                  host: '127.0.0.1'
+                  driver: pdo_mysql
+                  user: 'neos'
+                  password: 'neos'
+                  dbname: 'neos_functional_testing'
+          EOF
+          ./flow neos.flow:cache:flush --force
+
+      - name: Run Functional tests with Neos.MetaData
+        run: |
+          cd ${FLOW_FOLDER}
           bin/phpunit --colors -c Build/BuildEssentials/PhpUnit/FunctionalTests.xml Packages/Application/Flowpack.Media.Ui/Tests/Functional/
 
       - name: Show log on failure
-        if: ${{ failure()  }}
+        if: ${{ failure() }}
         run: |
-          cd ${FLOW_PATH_ROOT}
-          cat Data/Logs/System_Testing.log
+          if [ ! -d "${FLOW_FOLDER}" ]; then
+            echo "Flow distribution not found at ${FLOW_FOLDER}; earlier step failed before it was prepared."
+            exit 0
+          fi
+          cd "${FLOW_FOLDER}"
+          if [ -f Data/Logs/System_Testing.log ]; then
+            cat Data/Logs/System_Testing.log
+          fi
           for file in Data/Logs/Exceptions/*; do
-            echo $file
-            cat $file
+            [ -e "${file}" ] || continue
+            echo "=== ${file} ==="
+            cat "${file}"
           done
 
   js-unit-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v5
@@ -187,6 +245,7 @@ jobs:
       DEBUG: 'testcafe:tested-app:*'
 
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v5

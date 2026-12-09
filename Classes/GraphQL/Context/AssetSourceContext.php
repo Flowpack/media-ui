@@ -126,6 +126,9 @@ class AssetSourceContext
             return Types\AssetCollections::empty();
         }
 
+        /** @var list<HierarchicalAssetCollectionInterface> $assetCollections */
+        $assetCollections = $this->assetCollectionRepository->findAll()->toArray();
+
         return Types\AssetCollections::fromArray(
             array_map(
                 fn(HierarchicalAssetCollectionInterface $assetCollection) => Types\AssetCollection::create(
@@ -135,7 +138,7 @@ class AssetSourceContext
                     $assetSourceId,
                     Types\AssetCollectionTitle::fromString($assetCollection->getTitle()),
                 ),
-                $this->assetCollectionRepository->findAll()->toArray()
+                $assetCollections
             )
         );
     }
@@ -166,6 +169,9 @@ class AssetSourceContext
             return Types\Tags::empty();
         }
 
+        /** @var list<Tag> $tags */
+        $tags = $this->tagRepository->findAll()->toArray();
+
         return Types\Tags::fromArray(
             array_map(
                 fn(Tag $tag) => Types\Tag::create(
@@ -173,7 +179,7 @@ class AssetSourceContext
                     $assetSourceId,
                     TagLabel::fromString($tag->getLabel()),
                 ),
-                $this->tagRepository->findAll()->toArray()
+                $tags
             )
         );
     }

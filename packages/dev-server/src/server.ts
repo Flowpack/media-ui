@@ -50,7 +50,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
         },
     };
 
-    esbuild.context(options).then((ctx) => ctx.watch());
+    // The watch mode keeps a long lived esbuild service process alive. TestCafe starts this
+    // server as its app command and stops it when the tests are done - the surviving service
+    // would keep the output pipe open and the test run would never finish. The test run
+    // therefore only builds once (--no-watch), while the development server watches.
+    if (process.argv.includes('--no-watch')) {
+        await esbuild.build(options);
+    } else {
+        esbuild.context(options).then((ctx) => ctx.watch());
+    }
 
     let { assets, assetCollections, assetSources, tags } = Fixtures.loadFixtures();
 
@@ -177,6 +185,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
                 canManageAssetCollections: true,
                 canManageTags: true,
                 canManageAssets: true,
+                supportsMetadataEditing: false,
             }),
         },
         Mutation: {
@@ -428,9 +437,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
     });
     app.use(express.static(path.join(__dirname, '../public')));
 
-    app.listen(frontendPort, () => {
+    const httpServer = app.listen(frontendPort, () => {
         console.info(
             `Media Module dev server running at http://localhost:${frontendPort} and GraphQL at http://localhost:${frontendPort}${server.graphqlPath}`
         );
     });
+
+    // TestCafe starts this server as its app command and kills it when the tests are done.
+    // Without an explicit shutdown the server keeps the event loop alive, so the process can
+    // survive the kill and the test run hangs forever.
+    const shutdown = () => {
+        httpServer.close(() => process.exit(0));
+    };
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
 })();
