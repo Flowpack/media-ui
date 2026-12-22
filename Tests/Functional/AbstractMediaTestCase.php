@@ -26,6 +26,7 @@ use Neos\MetaData\Domain\Dto\MetaDataPropertyName;
 use Neos\MetaData\Domain\Dto\MetaDataPropertyNames;
 use Neos\MetaData\MetaDataManager;
 use Neos\MetaData\MetaDataManagerFactory;
+use Neos\MetaData\Service\AssetUpdateEmitter;
 use Neos\MetaData\Storage\MetaDataStorage;
 use Neos\Utility\Files;
 
@@ -111,6 +112,11 @@ abstract class AbstractMediaTestCase extends FunctionalTestCase
             public function unsetMetaDataPropertyValue(MetaDataAssetReference $assetReference, MetaDataPropertyName $propertyName, MetaDataDimensionSpacePoint|MetaDataGlobalScope $scope): void
             {
                 unset($this->storageState[$assetReference->assetSourceId][$assetReference->assetId][$propertyName->value][($this->dimensionHashOf)($scope)]);
+            }
+
+            public function unsetMetaDataPropertyValues(MetaDataAssetReference $assetReference): void
+            {
+                unset($this->storageState[$assetReference->assetSourceId][$assetReference->assetId]);
             }
 
             public function getMetaDataPropertyValues(MetaDataAssetReference $assetReference, MetaDataPropertyName $propertyName, MetaDataDimensionSpacePoints|MetaDataGlobalScope $scope): array
@@ -210,6 +216,7 @@ abstract class AbstractMediaTestCase extends FunctionalTestCase
             $storage,
             $dimensionSpacePointProvider,
             $configurationProvider,
+            $this->objectManager->get(AssetUpdateEmitter::class),
         );
         $this->objectManager->setInstance(MetaDataManagerFactory::class, $factory);
 
