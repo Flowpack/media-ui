@@ -210,13 +210,15 @@ abstract class AbstractMediaTestCase extends FunctionalTestCase
             }
         };
 
+        /** @var AssetUpdateEmitter $assetUpdateEmitter */
+        $assetUpdateEmitter = $this->objectManager->get(AssetUpdateEmitter::class);
         /** @var MetaDataConfigurationProviderYamlAdapter $configurationProvider */
         $configurationProvider = $this->objectManager->get(MetaDataConfigurationProviderYamlAdapter::class);
         $factory = new MetaDataManagerFactory(
             $storage,
             $dimensionSpacePointProvider,
             $configurationProvider,
-            $this->objectManager->get(AssetUpdateEmitter::class),
+            $assetUpdateEmitter,
         );
         $this->objectManager->setInstance(MetaDataManagerFactory::class, $factory);
 
