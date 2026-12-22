@@ -29,11 +29,6 @@ jobs:
         run: yarn lint
 
   codestyle:
-    env:
-      # PHPStan analyses Classes/, which reference types from the optional Neos.MetaData package.
-      # It requires PHP >= 8.4, so it is installed on the 8.4 matrix variant below.
-      NEOS_METADATA_PACKAGE_BRANCH: 'dev-feature/extensible-metadata-properties'
-
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -70,7 +65,7 @@ jobs:
       - name: Install Neos.MetaData
         # Runs as root to match the php-actions Docker steps, which leave the checkout's
         # composer.json/composer.lock owned by root and therefore unwritable by the runner user.
-        run: sudo composer require --no-interaction --no-progress neos/metadata:"${NEOS_METADATA_PACKAGE_BRANCH} as 2.0.0"
+        run: sudo composer require --no-interaction --no-progress neos/metadata
 
       - name: PHPStan
         run: vendor/bin/phpstan analyse -c phpstan.ci.neon --no-progress
@@ -79,9 +74,6 @@ jobs:
     env:
       FLOW_CONTEXT: Testing
       FLOW_FOLDER: ../flow-base-distribution
-      # The optional Neos.MetaData package is installed for a second functional test run.
-      # It requires PHP >= 8.4, so it is only installed on the 8.4 matrix variant.
-      NEOS_METADATA_PACKAGE_BRANCH: 'dev-feature/extensible-metadata-properties'
 
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -161,7 +153,7 @@ jobs:
       - name: Install Neos.MetaData
         run: |
           cd ${FLOW_FOLDER}
-          composer require --no-interaction --no-progress neos/metadata:"${NEOS_METADATA_PACKAGE_BRANCH} as 2.0.0"
+          composer require --no-interaction --no-progress neos/metadata
           ./flow neos.flow:cache:flush --force
 
       - name: Setup Flow configuration for MariaDB
