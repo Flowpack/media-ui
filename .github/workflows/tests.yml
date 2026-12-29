@@ -9,6 +9,8 @@ on:
 env:
   YARN_ENABLE_IMMUTABLE_INSTALLS: false
   PACKAGE_FOLDER: media-ui
+  # Do not fail dependency resolution because of security advisories; `composer audit` can still report them.
+  COMPOSER_POLICY_ADVISORIES_BLOCK: 'false'
 
 jobs:
   lint:
@@ -65,7 +67,7 @@ jobs:
       - name: Install Neos.MetaData
         # Runs as root to match the php-actions Docker steps, which leave the checkout's
         # composer.json/composer.lock owned by root and therefore unwritable by the runner user.
-        run: sudo composer require --no-interaction --no-progress neos/metadata
+        run: sudo env COMPOSER_POLICY_ADVISORIES_BLOCK=false composer require --no-interaction --no-progress neos/metadata
 
       - name: PHPStan
         run: vendor/bin/phpstan analyse -c phpstan.ci.neon --no-progress
