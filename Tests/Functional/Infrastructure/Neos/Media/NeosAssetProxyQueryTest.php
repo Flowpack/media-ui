@@ -266,4 +266,110 @@ private function identifiersOf(NeosAssetProxyQueryResult $queryResult): array
         static::assertCount(1, $identifiers);
         static::assertContains($identifier, $identifiers);
     }
+
+    /**
+     * @test
+     * @group metadata-capabilities
+     */
+    public function findBySearchTermFindsAssetsByTitleWhenMetaDataIsInstalled(): void
+    {
+        $this->mockMetaDataManager();
+        $firstImage = $this->persistFixtures();
+
+        $query = $this->createQuery();
+        $identifiers = $this->identifiersOf($query->findBySearchTerm('First Image'));
+
+        static::assertCount(1, $identifiers);
+        static::assertContains($this->persistenceManager->getIdentifierByObject($firstImage), $identifiers);
+    }
+
+    /**
+     * @test
+     * @group metadata-capabilities
+     */
+    public function findBySearchTermFindsAssetsByCaptionWhenMetaDataIsInstalled(): void
+    {
+        $this->mockMetaDataManager();
+        $image = $this->createImage('Unrelated Title');
+        $image->setCaption('FindableCaptionToken');
+        $this->persistenceManager->persistAll();
+        $this->persistenceManager->clearState();
+
+        $query = $this->createQuery();
+        $identifiers = $this->identifiersOf($query->findBySearchTerm('FindableCaptionToken'));
+
+        static::assertCount(1, $identifiers);
+        static::assertContains($this->persistenceManager->getIdentifierByObject($image), $identifiers);
+    }
+
+    /**
+     * @test
+     * @group metadata-capabilities
+     */
+    public function findBySearchTermFindsAssetsByResourceFilenameWhenMetaDataIsInstalled(): void
+    {
+        $this->mockMetaDataManager();
+        $this->persistFixtures();
+        $document = $this->assetRepository->findOneByTitle('A Document');
+
+        $query = $this->createQuery();
+        $identifiers = $this->identifiersOf($query->findBySearchTerm('example.txt'));
+
+        static::assertCount(1, $identifiers);
+        static::assertContains($this->persistenceManager->getIdentifierByObject($document), $identifiers);
+    }
+
+    /**
+     * @test
+     * @group metadata-capabilities
+     */
+    public function findBySearchTermCombinesAssetPropertiesAndMetaData(): void
+    {
+        $metaDataManager = $this->mockMetaDataManager();
+        $this->persistFixtures();
+        $titleMatch = $this->createImage('CombinedSearchToken Image');
+        $metaDataMatch = $this->assetRepository->findOneByTitle('A Document');
+        $this->persistenceManager->persistAll();
+        $this->persistenceManager->clearState();
+
+        $titleMatchIdentifier = $this->persistenceManager->getIdentifierByObject($titleMatch);
+        $metaDataMatchIdentifier = $this->persistenceManager->getIdentifierByObject($metaDataMatch);
+        $metaDataManager->setMetaDataPropertyValue(
+            MetaDataAssetReference::create('neos', $metaDataMatchIdentifier),
+            'copyright',
+            'CombinedSearchToken'
+        );
+
+        $query = $this->createQuery();
+        $identifiers = $this->identifiersOf($query->findBySearchTerm('CombinedSearchToken'));
+
+        static::assertCount(2, $identifiers);
+        static::assertContains($titleMatchIdentifier, $identifiers);
+        static::assertContains($metaDataMatchIdentifier, $identifiers);
+    }
+
+    /**
+     * @test
+     * @group metadata-capabilities
+     */
+    public function findBySearchTermAppliesFiltersToMetaDataMatches(): void
+    {
+        $metaDataManager = $this->mockMetaDataManager();
+        $firstImage = $this->persistFixtures();
+        $identifier = $this->persistenceManager->getIdentifierByObject($firstImage);
+        $metaDataManager->setMetaDataPropertyValue(
+            MetaDataAssetReference::create('neos', $identifier),
+            'copyright',
+            'FilteredMetaDataToken'
+        );
+
+        $tag = $this->tagRepository->findOneByLabel('DemoTag');
+        $taggedQuery = $this->createQuery();
+        $taggedQuery->setTag($tag);
+        static::assertCount(1, $this->identifiersOf($taggedQuery->findBySearchTerm('FilteredMetaDataToken')));
+
+        $untaggedCollectionQuery = $this->createQuery();
+        $untaggedCollectionQuery->setFilterAssetsInCollections(true);
+        static::assertCount(0, $this->identifiersOf($untaggedCollectionQuery->findBySearchTerm('FilteredMetaDataToken')));
+    }
 }

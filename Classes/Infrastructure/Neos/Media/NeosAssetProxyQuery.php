@@ -110,15 +110,17 @@ final class NeosAssetProxyQuery
 
     public function findBySearchTerm(string $searchTerm): NeosAssetProxyQueryResult
     {
-        if ($this->getMetaDataManager() !== null) {
-            return $this->findByMetaDataSearchTerm($searchTerm);
-        }
+        $metaDataIdentifiers = $this->findMetaDataIdentifiersBySearchTerm($searchTerm);
 
-        return $this->buildResult(function (QueryBuilder $qb) use ($searchTerm): void {
+        return $this->buildResult(function (QueryBuilder $qb) use ($searchTerm, $metaDataIdentifiers): void {
             $this->joinResource($qb);
-            $qb->andWhere(
-                '(a.title LIKE :searchTerm OR a.caption LIKE :searchTerm OR resource.filename LIKE :searchTerm)'
-            );
+            $assetPropertyCondition = '(a.title LIKE :searchTerm OR a.caption LIKE :searchTerm OR resource.filename LIKE :searchTerm)';
+            if ($metaDataIdentifiers === []) {
+                $qb->andWhere($assetPropertyCondition);
+            } else {
+                $qb->andWhere('(' . $assetPropertyCondition . ' OR a.Persistence_Object_Identifier IN (:metaDataIdentifiers))');
+                $qb->setParameter('metaDataIdentifiers', $metaDataIdentifiers);
+            }
             $qb->setParameter('searchTerm', '%' . $searchTerm . '%');
         });
     }
@@ -153,15 +155,19 @@ final class NeosAssetProxyQuery
     }
 
     /**
-     * Searches the asset metadata (if the Neos.MetaData package is installed) instead of the asset
-     * properties, and resolves the matching asset references back to asset proxies.
+     * Searches the asset metadata (if the Neos.MetaData package is installed) and resolves the
+     * matching asset references to identifiers. The caller adds them as an additional OR condition
+     * to the asset property search, so that metadata extends the search instead of replacing it.
+     *
+     * @return list<string>
      */
-    private function findByMetaDataSearchTerm(string $searchTerm): NeosAssetProxyQueryResult
+    private function findMetaDataIdentifiersBySearchTerm(string $searchTerm): array
     {
         $metaDataManager = $this->getMetaDataManager();
         if ($metaDataManager === null) {
-            return $this->buildResult();
+            return [];
         }
+
         $identifiers = [];
         foreach ($metaDataManager->findAssets(
             MetaDataAssetFilter::create(assetSourceId: self::ASSET_SOURCE_IDENTIFIER, searchTerm: $searchTerm)
@@ -169,15 +175,7 @@ final class NeosAssetProxyQuery
             $identifiers[] = $assetReference->assetId;
         }
 
-        return $this->buildResult(static function (QueryBuilder $qb) use ($identifiers): void {
-            if ($identifiers !== []) {
-                $qb->andWhere('a.Persistence_Object_Identifier IN (:identifiers)');
-                $qb->setParameter('identifiers', $identifiers);
-            } else {
-                $qb->andWhere('a.Persistence_Object_Identifier = :none');
-                $qb->setParameter('none', '__none__');
-            }
-        });
+        return $identifiers;
     }
 
     private function getMetaDataManager(): ?MetaDataManager
